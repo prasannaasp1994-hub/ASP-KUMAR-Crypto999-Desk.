@@ -1,4 +1,3 @@
-
 name: Build ASP KUMAR Crypto Desk APK
 
 on:
@@ -12,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Java 17
@@ -26,32 +25,32 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract Android project ZIP
+      - name: Extract project ZIP
         run: |
           mkdir -p android-source
-          unzip -o ASP_KUMAR_Crypto_Desk_Android_Project.zip -d android-source
+          unzip -o ASP_KUMAR_Crypto_Desk_Source.zip -d android-source
 
-      - name: Locate Android project
-        id: locate
+      - name: Find project folder
+        id: findproject
         run: |
           FILE=$(find android-source -name settings.gradle -print -quit)
           if [ -z "$FILE" ]; then
-            echo "settings.gradle not found"
+            echo "ERROR: settings.gradle not found"
             exit 1
           fi
           ROOT=$(dirname "$FILE")
-          echo "root=$ROOT" >> "$GITHUB_OUTPUT"
-          echo "Android project found: $ROOT"
+          echo "project=$ROOT" >> "$GITHUB_OUTPUT"
+          echo "Found project: $ROOT"
 
       - name: Build APK
         run: |
-          cd "${{ steps.locate.outputs.root }}"
+          cd "${{ steps.findproject.outputs.project }}"
           gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ASP-KUMAR-Crypto-Desk-APK
-          path: android-source/**/app/build/outputs/apk/debug/app-debug.apk
+          path: android-source/ASP_KUMAR_Crypto_Desk_Android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           
